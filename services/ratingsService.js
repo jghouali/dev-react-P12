@@ -7,7 +7,7 @@ async function listRatingsForProperty(db, propertyId) {
   }
   const rows = await db.allAsync(`
       SELECT r.id, r.score, r.comment, r.created_at,
-             u.id as user_id, u.name as user_name, u.picture as user_picture
+             u.id as user_id, u.firstname as user_firstname, u.lastname as user_lastname, u.picture as user_picture
       FROM ratings r JOIN users u ON u.id = r.user_id
       WHERE r.property_id = ?
       ORDER BY r.created_at DESC
@@ -17,7 +17,7 @@ async function listRatingsForProperty(db, propertyId) {
     score: r.score,
     comment: r.comment,
     created_at: r.created_at,
-    user: { id: r.user_id, name: r.user_name, picture: r.user_picture },
+    user: { id: r.user_id, firstname: r.user_firstname, lastname: r.user_lastname, picture: r.user_picture },
   }));
 }
 

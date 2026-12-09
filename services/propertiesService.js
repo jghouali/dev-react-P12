@@ -10,7 +10,7 @@ function mapPropertyRow(row) {
     price_per_night: row.price_per_night,
     rating_avg: row.rating_avg,
     ratings_count: row.ratings_count,
-    host: row.host_id ? { id: row.host_id, name: row.host_name, picture: row.host_picture } : undefined,
+    host: row.host_id ? { id: row.host_id, firstname: row.host_firstname, lastname: row.host_lastname, picture: row.host_picture } : undefined,
   };
 }
 
@@ -39,7 +39,7 @@ async function ensureUniqueSlug(db, base, excludeId = null) {
 
 async function listProperties(db) {
   const rows = await db.allAsync(`
-      SELECT p.*, u.name AS host_name, u.picture AS host_picture
+      SELECT p.*, u.firstname AS host_firstname, u.lastname AS host_lastname, u.picture AS host_picture
       FROM properties p
       JOIN users u ON u.id = p.host_id
       ORDER BY p.title ASC
@@ -49,7 +49,7 @@ async function listProperties(db) {
 
 async function getPropertyDetails(db, id) {
   const row = await db.getAsync(`
-    SELECT p.*, u.name AS host_name, u.picture AS host_picture
+    SELECT p.*, u.firstname AS host_firstname, u.lastname AS host_lastname, u.picture AS host_picture
     FROM properties p
     JOIN users u ON u.id = p.host_id
     WHERE p.id = ?
@@ -69,12 +69,13 @@ async function getPropertyDetails(db, id) {
 
 async function ensureHost(db, host_id, host) {
   if (host_id) return host_id;
-  if (host && host.name) {
-    const hostName = String(host.name);
+  if (host && host.firstname && host.lastname) {
+    const hostFirstname = String(host.firstname);
+    const hostLastname = String(host.lastname);
     const hostPic = host.picture || null;
-    const found = await db.getAsync('SELECT id FROM users WHERE name = ? AND IFNULL(picture, "") = IFNULL(?, "")', [hostName, hostPic]);
+    const found = await db.getAsync('SELECT id FROM users WHERE firstname = ? AND lastname = ? AND IFNULL(picture, "") = IFNULL(?, "")', [hostFirstname, hostLastname, hostPic]);
     if (found) return found.id;
-    const ins = await db.runAsync('INSERT INTO users(name, picture, role) VALUES (?,?,?)', [hostName, hostPic, 'owner']);
+    const ins = await db.runAsync('INSERT INTO users(firstname, lastname, picture, role) VALUES (?,?,?)', [hostFirstname, hostLastname, hostPic, 'owner']);
     return ins.lastID;
   }
   return null;
@@ -101,7 +102,7 @@ async function createProperty(db, payload) {
 
   const resolvedHostId = await ensureHost(db, host_id, host);
   if (!resolvedHostId) {
-    const err = new Error('host_id or host{name,picture} is required');
+    const err = new Error('host_id or host{firstname,lastname,picture} is required');
     err.status = 400; // to allow controller to map specific status
     throw err;
   }

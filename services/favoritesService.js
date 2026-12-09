@@ -24,7 +24,7 @@ async function listFavoritesForUser(db, userId) {
   const user = await db.getAsync('SELECT id FROM users WHERE id = ?', [userId]);
   if (!user) { const err = new Error('User not found'); err.status = 404; throw err; }
   const rows = await db.allAsync(`
-    SELECT p.*, u.name AS host_name, u.picture AS host_picture
+    SELECT p.*, u.firstname AS host_firstname, u.lastname AS host_lastname, u.picture AS host_picture
     FROM favorites f
     JOIN properties p ON p.id = f.property_id
     JOIN users u ON u.id = p.host_id
@@ -41,7 +41,7 @@ async function listFavoritesForUser(db, userId) {
     price_per_night: row.price_per_night,
     rating_avg: row.rating_avg,
     ratings_count: row.ratings_count,
-    host: row.host_id ? { id: row.host_id, name: row.host_name, picture: row.host_picture } : undefined,
+    host: row.host_id ? { id: row.host_id, firstname: row.host_firstname, lastname: row.host_lastname, picture: row.host_picture } : undefined,
   }));
 }
 

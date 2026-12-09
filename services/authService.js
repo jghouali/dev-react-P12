@@ -21,13 +21,16 @@ function verifyPassword(password, stored) {
 }
 
 function signToken(user) {
-  const payload = { id: user.id, role: user.role, name: user.name, email: user.email || null };
+  const payload = { id: user.id, role: user.role, firstname: user.firstname, lastname: user.lastname, email: user.email || null };
   return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 }
 
-async function register(db, { name, email, password, picture = null, role = 'client' }) {
-  if (!name) {
-    const err = new Error('name is required'); err.status = 400; throw err;
+async function register(db, { firstname, lastname, email, password, picture = null, role = 'client' }) {
+  if (!firstname) {
+    const err = new Error('firstname is required'); err.status = 400; throw err;
+  }
+  if (!lastname) {
+    const err = new Error('lastname is required'); err.status = 400; throw err;
   }
   if (!email) {
     const err = new Error('email is required'); err.status = 400; throw err;
@@ -35,11 +38,11 @@ async function register(db, { name, email, password, picture = null, role = 'cli
   if (!password || String(password).length < 6) {
     const err = new Error('password must be at least 6 characters'); err.status = 400; throw err;
   }
-  if (!['owner','client'].includes(role)) role = 'client';
+  if (!['owner', 'client'].includes(role)) role = 'client';
   const password_hash = hashPassword(String(password));
   try {
-    const r = await db.runAsync('INSERT INTO users(name, email, password_hash, picture, role) VALUES (?,?,?,?,?)', [name, email, password_hash, picture, role]);
-    const user = await db.getAsync('SELECT id, name, email, picture, role FROM users WHERE id = ?', [r.lastID]);
+    const r = await db.runAsync('INSERT INTO users(firstname, lastname, email, password_hash, picture, role) VALUES (?,?,?,?,?,?)', [firstname, lastname, email, password_hash, picture, role]);
+    const user = await db.getAsync('SELECT id, firstname, lastname, email, picture, role FROM users WHERE id = ?', [r.lastID]);
     const token = signToken(user);
     return { token, user };
   } catch (e) {
@@ -50,7 +53,7 @@ async function register(db, { name, email, password, picture = null, role = 'cli
 
 async function login(db, { email, password }) {
   if (!email || !password) { const err = new Error('email and password are required'); err.status = 400; throw err; }
-  const user = await db.getAsync('SELECT id, name, email, picture, role, password_hash FROM users WHERE email = ?', [email]);
+  const user = await db.getAsync('SELECT id, firstname, lastname, email, picture, role, password_hash FROM users WHERE email = ?', [email]);
   if (!user || !user.password_hash || !verifyPassword(String(password), user.password_hash)) {
     const err = new Error('invalid credentials'); err.status = 401; throw err;
   }

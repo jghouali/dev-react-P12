@@ -29,12 +29,13 @@ async function initSchema(db) {
 
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
+    firstname TEXT NOT NULL,
+    lastname TEXT NOT NULL,
     picture TEXT,
     role TEXT NOT NULL CHECK (role IN ('owner','client','admin')),
     email TEXT,
     password_hash TEXT,
-    UNIQUE(name, picture),
+    UNIQUE(picture),
     UNIQUE(email)
   );
 
@@ -44,6 +45,7 @@ async function initSchema(db) {
     slug TEXT NOT NULL UNIQUE,
     description TEXT,
     cover TEXT,
+    zipcode INTEGER,
     location TEXT,
     host_id INTEGER NOT NULL,
     rating_avg REAL DEFAULT 0,
@@ -184,18 +186,19 @@ async function seedIfEmpty(db) {
       try {
         const usedSlugs = new Set();
         for (const p of data) {
-          const hostName = p.host && p.host.name ? p.host.name : 'Unknown';
+          const hostFirstname = p.host && p.host.firstname ? p.host.firstname : 'Unknown';
+          const hostLastname = p.host && p.host.lastname ? p.host.lastname : 'Unknown';
           const hostPic = p.host && p.host.picture ? p.host.picture : null;
 
           // Ensure owner user exists
-          let user = await db.getAsync('SELECT id FROM users WHERE name = ? AND IFNULL(picture, "") = IFNULL(?, "")', [hostName, hostPic]);
+          let user = await db.getAsync('SELECT id FROM users WHERE firstname = ? AND lastname = ? AND IFNULL(picture, "") = IFNULL(?, "")', [hostFirstname, hostLastname, hostPic]);
           if (!user) {
-            const ins = await db.runAsync('INSERT INTO users(name, picture, role) VALUES (?,?,?)', [hostName, hostPic, 'owner']);
+            const ins = await db.runAsync('INSERT INTO users(firstname, lastname, picture, role) VALUES (?,?,?,?)', [hostFirstname, hostLastname, hostPic, 'owner']);
             user = { id: ins.lastID };
           }
 
           // Prepare slug
-          const base = slugify(p.title || p.id || hostName);
+          const base = slugify(p.title || p.id || hostFirstname || hostLastname);
           let slug = base;
           let n = 2;
           while (usedSlugs.has(slug)) {
@@ -204,7 +207,7 @@ async function seedIfEmpty(db) {
           usedSlugs.add(slug);
 
           // Insert property
-          const price = deterministicPrice(p.id || p.title || hostName);
+          const price = deterministicPrice(p.id || p.title || hostFirstname || hostLastname);
           const ratingAvg = p.rating ? Number(p.rating) : 0;
           await db.runAsync(
             'INSERT OR IGNORE INTO properties(id, title, slug, description, cover, location, host_id, rating_avg, price_per_night) VALUES (?,?,?,?,?,?,?,?,?)',

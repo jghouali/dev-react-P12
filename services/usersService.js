@@ -1,14 +1,19 @@
 async function listUsers(db) {
-  return await db.allAsync('SELECT id, name, picture, role FROM users ORDER BY id DESC');
+  return await db.allAsync('SELECT id, firstname, lastname, picture, role FROM users ORDER BY id DESC');
 }
 
 async function getUser(db, id) {
-  return await db.getAsync('SELECT id, name, picture, role FROM users WHERE id = ?', [id]);
+  return await db.getAsync('SELECT id, firstname, lastname, picture, role FROM users WHERE id = ?', [id]);
 }
 
-async function createUser(db, { name, picture = null, role = 'client' }) {
-  if (!name) {
-    const err = new Error('name is required');
+async function createUser(db, { firstname, lastname, picture = null, role = 'client' }) {
+  if (!firstname) {
+    const err = new Error('firstname is required');
+    err.status = 400;
+    throw err;
+  }
+  if (!lastname) {
+    const err = new Error('lastname is required');
     err.status = 400;
     throw err;
   }
@@ -18,7 +23,7 @@ async function createUser(db, { name, picture = null, role = 'client' }) {
     throw err;
   }
   try {
-    const r = await db.runAsync('INSERT INTO users(name, picture, role) VALUES (?,?,?)', [name, picture, role]);
+    const r = await db.runAsync('INSERT INTO users(firstname, lastname, picture, role) VALUES (?,?,?)', [firstname, lastname, picture, role]);
     return await getUser(db, r.lastID);
   } catch (e) {
     if (/UNIQUE/i.test(e.message)) {
@@ -31,7 +36,7 @@ async function createUser(db, { name, picture = null, role = 'client' }) {
 }
 
 async function updateUser(db, id, changes, { allowAdminRole = false } = {}) {
-  const allowedFields = ['name', 'picture', 'role'];
+  const allowedFields = ['firstname', 'lastname', 'picture', 'role'];
   const fields = [];
   const params = [];
   for (const key of allowedFields) {
