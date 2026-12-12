@@ -75,7 +75,7 @@ async function ensureHost(db, host_id, host) {
     const hostPic = host.picture || null;
     const found = await db.getAsync('SELECT id FROM users WHERE firstname = ? AND lastname = ? AND IFNULL(picture, "") = IFNULL(?, "")', [hostFirstname, hostLastname, hostPic]);
     if (found) return found.id;
-    const ins = await db.runAsync('INSERT INTO users(firstname, lastname, picture, role) VALUES (?,?,?)', [hostFirstname, hostLastname, hostPic, 'owner']);
+    const ins = await db.runAsync('INSERT INTO users(firstname, lastname, picture, role) VALUES (?,?,?,?)', [hostFirstname, hostLastname, hostPic, 'owner']);
     return ins.lastID;
   }
   return null;
