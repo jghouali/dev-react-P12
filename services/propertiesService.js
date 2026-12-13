@@ -47,18 +47,20 @@ async function listProperties(db) {
   return rows.map(mapPropertyRow);
 }
 
+/** on peut faire la recherche avec l'id ou le slug */
 async function getPropertyDetails(db, id) {
   const row = await db.getAsync(`
     SELECT p.*, u.firstname AS host_firstname, u.lastname AS host_lastname, u.picture AS host_picture
     FROM properties p
     JOIN users u ON u.id = p.host_id
-    WHERE p.id = ?
-  `, [id]);
+    WHERE p.id = ? OR p.slug = ?
+  `, [id, id]);
   if (!row) return null;
+  const theId = row.id
   const base = mapPropertyRow(row);
-  const pictures = await db.allAsync('SELECT url FROM property_pictures WHERE property_id = ?', [id]);
-  const equipments = await db.allAsync('SELECT name FROM property_equipments WHERE property_id = ?', [id]);
-  const tags = await db.allAsync('SELECT name FROM property_tags WHERE property_id = ?', [id]);
+  const pictures = await db.allAsync('SELECT url FROM property_pictures WHERE property_id = ?', [theId]);
+  const equipments = await db.allAsync('SELECT name FROM property_equipments WHERE property_id = ?', [theId]);
+  const tags = await db.allAsync('SELECT name FROM property_tags WHERE property_id = ?', [theId]);
   return {
     ...base,
     pictures: pictures.map(r => r.url),
