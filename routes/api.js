@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const dbReady = require('../middlewares/dbReady');
-const { requireRole, requireAdmin, requireSelfOrAdmin, requireAuth } = require('../middlewares/auth');
+const { requireRole, requireAdmin, requireSelfOrAdmin, requireAuth, requirePropertyOwner } = require('../middlewares/auth');
 const properties = require('../controllers/propertiesController');
 const users = require('../controllers/usersController');
 const ratings = require('../controllers/ratingsController');
@@ -15,9 +15,9 @@ router.use(dbReady);
 // Properties
 router.get('/properties', properties.list);
 router.get('/properties/:id', properties.getById);
-router.post('/properties', requireRole(['owner','admin']), properties.create);
-router.patch('/properties/:id', requireRole(['owner','admin']), properties.update);
-router.delete('/properties/:id', requireRole(['owner','admin']), properties.remove);
+router.post('/properties', requireRole(['owner', 'admin']), properties.create);
+router.patch('/properties/:id', requirePropertyOwner, properties.update);
+router.delete('/properties/:id', requirePropertyOwner, properties.remove);
 
 // Users
 router.get('/users', requireAdmin, users.list);
@@ -35,9 +35,9 @@ router.delete('/properties/:id/favorite', requireAuth, favorites.removeForProper
 router.get('/users/:id/favorites', requireSelfOrAdmin('id'), favorites.listForUser);
 
 // Uploads
-router.post('/uploads/image', requireRole(['owner','admin']), uploads.uploadImage);
+router.post('/uploads/image', requireRole(['owner', 'admin']), uploads.uploadImage);
 
 // Delete one or multiple uploaded images by filename or URL
-router.delete('/uploads/images', requireRole(['owner','admin']), uploads.deleteImages);
+router.delete('/uploads/images', requireRole(['owner', 'admin']), uploads.deleteImages);
 
 module.exports = router;

@@ -35,8 +35,16 @@ async function getById(req, res) {
 
 async function create(req, res) {
   const db = req.app.locals.db;
+
+  // On vérifie qu'on ai bien un host_id et qu'il correspond à celui de l'utilisateur connecté
+  if (req.body === undefined) return res.status(400).json({ error: 'request malformed' });
+  if (req.body.host_id === undefined && req.body.host === undefined) req.body.host_id = req.user.id;
+  if (req.body.host_id !== undefined
+    && Number(req.body.host_id) !== req.user.id
+    && req.user.role !== 'admin') return res.status(403).json({ error: 'forbidden' });
+
   try {
-    const created = await createProperty(db, req.body || {});
+    const created = await createProperty(db, req.body);
     res.status(201).json(created);
   } catch (e) {
     const code = statusFromError(e);
