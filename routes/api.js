@@ -21,7 +21,7 @@ router.delete('/properties/:id', requirePropertyOwner, properties.remove);
 
 // Users
 router.get('/users', requireAdmin, users.list);
-router.get('/users/:id', requireSelfOrAdmin('id'), users.getById);
+router.get('/users/:id', requireSelfOrAdmin(), users.getById);
 router.post('/users', requireAdmin, users.create);
 router.patch('/users/:id', requireSelfOrAdmin('id'), users.update);
 

@@ -9,7 +9,7 @@ function authenticate(req, res, next) {
   if (scheme === 'Bearer' && token) {
     try {
       const payload = jwt.verify(token, JWT_SECRET);
-      req.user = { id: payload.id, role: payload.role, name: payload.name, email: payload.email };
+      req.user = { id: payload.id, role: payload.role, firstname: payload.firstname, lastname: payload.lastname, email: payload.email };
     } catch (e) {
       // invalid token -> ignore for authenticate(), but requireAuth will block
     }

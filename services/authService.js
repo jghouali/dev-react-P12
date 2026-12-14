@@ -21,7 +21,7 @@ function verifyPassword(password, stored) {
 }
 
 function signToken(user) {
-  const payload = { id: user.id, role: user.role, firstname: user.firstname, lastname: user.lastname, email: user.email || null };
+  const payload = { id: user.id, role: user.role, firstname: user.firstname, lastname: user.lastname, email: user.email, picture: user.picture || null };
   return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 }
 
