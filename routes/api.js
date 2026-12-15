@@ -7,6 +7,7 @@ const properties = require('../controllers/propertiesController');
 const users = require('../controllers/usersController');
 const ratings = require('../controllers/ratingsController');
 const favorites = require('../controllers/favoritesController');
+const messages = require('../controllers/messagesController');
 const uploads = require('../controllers/uploadsController');
 
 // Ensure DB is ready for all API routes
@@ -33,6 +34,13 @@ router.post('/properties/:id/ratings', ratings.add);
 router.post('/properties/:id/favorite', requireAuth, favorites.addForProperty);
 router.delete('/properties/:id/favorite', requireAuth, favorites.removeForProperty);
 router.get('/users/:id/favorites', requireSelfOrAdmin('id'), favorites.listForUser);
+
+// Messages
+// :userId = l'interlocuteur
+router.get('/conversations', requireAuth, messages.listConversations);
+router.get('/conversations/:withUserId/messages', requireAuth, messages.listMessages);
+router.post('/conversations/:withUserId/messages', requireAuth, messages.sendMessage);
+router.post('/conversations/:withUserId/read', requireAuth, messages.markAsRead);
 
 // Uploads
 router.post('/uploads/image', requireRole(['owner', 'admin']), uploads.uploadImage);

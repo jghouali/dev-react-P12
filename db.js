@@ -98,9 +98,23 @@ async function initSchema(db) {
     FOREIGN KEY(property_id) REFERENCES properties(id) ON DELETE CASCADE
   );
 
+  CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sender_id INTEGER NOT NULL,
+    recipient_id INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    read_at TEXT,
+    CHECK (sender_id != recipient_id),
+    FOREIGN KEY(sender_id) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY(recipient_id) REFERENCES users(id) ON DELETE RESTRICT
+  );
+
   CREATE INDEX IF NOT EXISTS idx_properties_host ON properties(host_id);
   CREATE INDEX IF NOT EXISTS idx_ratings_property ON ratings(property_id);
   CREATE INDEX IF NOT EXISTS idx_ratings_user ON ratings(user_id);
+  CREATE INDEX IF NOT EXISTS idx_messages_pair ON messages(sender_id, recipient_id, created_at);
+  CREATE INDEX IF NOT EXISTS idx_messages_recipient ON messages(recipient_id, read_at);
   `;
 
   await db.execAsync(schema);
